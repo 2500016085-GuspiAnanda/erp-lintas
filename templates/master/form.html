@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Ubah{% else %}Tambah{% endif %} {{ entity.title|lower }}{% endblock %}
+{% block content %}
+<header>
+  <h1>{% if object %}Ubah {{ entity.title|lower }}{% else %}Tambah {{ entity.title|lower }}{% endif %}</h1>
+  <p class="subtitle"><span class="required">*</span> wajib diisi</p>
+</header>
+<form method="post" class="card stack" style="max-width: 640px">{% csrf_token %}
+  {% include "_form_fields.html" %}
+  <div class="row" style="gap: 8px">
+    <button type="submit" class="btn btn-primary">Simpan</button>
+    <a class="btn" href="{% url 'master:list' entity.slug %}">Batal</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Catat stok awal{% endblock %}
+{% block content %}
+<header>
+  <h1>Catat stok awal</h1>
+  <p class="subtitle">Untuk barang yang sudah ada di gudang saat mulai memakai ERP GACOR. Jurnal Persediaan dan Modal saldo awal dibuat otomatis.</p>
+</header>
+<form method="post" class="card stack" style="max-width: 640px">{% csrf_token %}
+  {% include "_form_fields.html" %}
+  <div class="row" style="gap: 8px">
+    <button type="submit" class="btn btn-primary">Simpan</button>
+    <button type="submit" name="lagi" value="1" class="btn">Simpan dan tambah lagi</button>
+    <a class="btn" href="{% url 'inventory:list' %}">Batal</a>
+  </div>
+</form>
+{% endblock %}

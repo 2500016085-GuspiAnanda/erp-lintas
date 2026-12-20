@@ -1,0 +1,24 @@
+{% load humanize %}
+{% if page.paginator.count %}
+<div class="table-wrap">
+<table class="t">
+  <thead><tr>{% for _, label in entity.columns %}<th scope="col">{{ label }}</th>{% endfor %}{% if can_edit %}<th scope="col"><span class="sr-only">Aksi</span></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for obj, cells in rows %}
+    <tr>{% for cell in cells %}<td>{% if cell is None %}–{% else %}{{ cell }}{% endif %}</td>{% endfor %}
+    {% if can_edit %}<td><a href="{% url 'master:edit' entity.slug obj.pk %}">Ubah</a></td>{% endif %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="hint">{{ page.paginator.count|intcomma }} data · halaman {{ page.number }} dari {{ page.paginator.num_pages }}
+{% if page.has_previous %} · <a href="?q={{ q|urlencode }}&page={{ page.previous_page_number }}">Sebelumnya</a>{% endif %}
+{% if page.has_next %} · <a href="?q={{ q|urlencode }}&page={{ page.next_page_number }}">Berikutnya</a>{% endif %}</p>
+{% elif q %}
+<p>Tidak ada {{ entity.title|lower }} yang cocok dengan "{{ q }}". Coba kata lain atau hapus pencarian.</p>
+{% else %}
+<div class="empty">
+  <p style="font-weight: 600; margin: 0">Belum ada {{ entity.title|lower }}.</p>
+  <p class="hint" style="margin: 4px 0 0">{% if entity.import_target %}Impor dari Excel supaya cepat, atau tambah satu per satu.{% else %}Tambahkan yang pertama.{% endif %}</p>
+</div>
+{% endif %}

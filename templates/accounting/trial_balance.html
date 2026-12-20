@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}Neraca saldo{% endblock %}
+{% block content %}
+<header><h1>Jurnal</h1>{% include "accounting/_tabs.html" %}</header>
+<section class="card">
+  {% if rows %}
+  <div class="table-wrap">
+  <table class="t">
+    <thead><tr><th scope="col">Akun</th><th scope="col" class="num">Debit</th><th scope="col" class="num">Kredit</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{{ r.account }}</td><td class="num">{% if r.debit %}{{ r.debit|floatformat:0|intcomma }}{% endif %}</td><td class="num">{% if r.credit %}{{ r.credit|floatformat:0|intcomma }}{% endif %}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><td>Total{% if total_debit == total_credit %} <span class="badge badge-paid">Seimbang</span>{% else %} <span class="badge badge-warn">Tidak seimbang</span>{% endif %}</td><td class="num">{{ total_debit|floatformat:0|intcomma }}</td><td class="num">{{ total_credit|floatformat:0|intcomma }}</td></tr></tfoot>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty"><p style="font-weight: 600; margin: 0">Belum ada akun yang terpakai.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Periksa impor{% endblock %}
+{% block content %}
+<header><h1>Impor {{ importer.title|lower }}</h1><p class="subtitle">{{ job.original_name }}</p></header>
+<section class="card stack" style="max-width: 720px">
+  {% include "imports/_steps.html" %}
+  {% if job.status == "done" %}
+    <div class="alert alert-success" role="status"><strong>Impor selesai.</strong> {{ job.created_count|intcomma }} data baru, {{ job.updated_count|intcomma }} diperbarui{% if job.errors %}, {{ job.errors|length }} baris dilewati{% endif %}.</div>
+    <div class="row" style="gap: 8px">
+      {% if list_slug %}<a class="btn btn-primary" href="{% url 'master:list' list_slug %}">Lihat {{ importer.title|lower }}</a>{% endif %}
+      <a class="btn" href="{% url 'imports:upload' %}">Impor file lain</a>
+    </div>
+  {% else %}
+    <p style="margin: 0; font-size: 16px"><strong>{{ job.valid_rows|intcomma }}</strong> dari {{ job.total_rows|intcomma }} baris siap diimpor.</p>
+    {% if errors %}
+      <div class="alert alert-error"><strong>{{ job.errors|length }} baris perlu dicek.</strong> Baris ini akan dilewati. Perbaiki di Excel lalu unggah ulang, atau lanjutkan tanpa baris ini.</div>
+    {% endif %}
+    <div class="row" style="gap: 8px">
+      {% if job.valid_rows %}
+      <form method="post" action="{% url 'imports:commit' job.pk %}">{% csrf_token %}
+        <button type="submit" class="btn btn-primary">Impor {{ job.valid_rows|intcomma }} baris</button>
+      </form>
+      {% endif %}
+      <a class="btn" href="{% url 'imports:mapping' job.pk %}">Ubah pemetaan kolom</a>
+    </div>
+  {% endif %}
+  {% if errors %}
+  <table class="t">
+    <thead><tr><th scope="col" class="num">Baris di Excel</th><th scope="col">Masalah</th></tr></thead>
+    <tbody>{% for e in errors %}<tr><td class="num">{{ e.row }}</td><td>{{ e.message }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if job.errors|length > 100 %}<p class="hint">Menampilkan 100 masalah pertama.</p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}Mutasi stok{% endblock %}
+{% block content %}
+<header><h1>Stok</h1>{% include "inventory/_tabs.html" %}</header>
+<section class="card">
+  {% if moves %}
+  <div class="table-wrap">
+  <table class="t">
+    <thead><tr><th scope="col">Tanggal</th><th scope="col">Produk</th><th scope="col">Gudang</th><th scope="col" class="num">Masuk</th><th scope="col" class="num">Keluar</th><th scope="col" class="num">Harga pokok</th><th scope="col">Sumber</th></tr></thead>
+    <tbody>
+    {% for m in moves %}
+      <tr><td>{{ m.date|date:"d M Y" }}</td><td>{{ m.product.name }}</td><td>{{ m.warehouse.name }}</td>
+      <td class="num">{% if m.qty_in %}{{ m.qty_in|floatformat:"-3" }}{% else %}–{% endif %}</td>
+      <td class="num">{% if m.qty_out %}{{ m.qty_out|floatformat:"-3" }}{% else %}–{% endif %}</td>
+      <td class="num">{{ m.unit_cost|floatformat:0|intcomma }}</td>
+      <td>{% if m.source_type == "SalesInvoice" %}<a href="{% url 'sales:detail' m.source_id %}">Faktur penjualan</a>{% elif m.source_type == "OpeningStock" %}Stok awal{% else %}{{ m.source_type }}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">Menampilkan 200 mutasi terakhir.</p>
+  {% else %}
+  <div class="empty"><p style="font-weight: 600; margin: 0">Belum ada mutasi stok.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

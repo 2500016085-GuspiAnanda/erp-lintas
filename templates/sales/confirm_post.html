@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}Posting faktur{% endblock %}
+{% block content %}
+<header>
+  <h1>Posting faktur ke {{ invoice.customer.name }}?</h1>
+  <p class="subtitle">Setelah diposting, faktur tidak bisa diubah. Stok di {{ invoice.warehouse.name }} berkurang {{ total_qty|floatformat:"-3" }} unit dan jurnal penjualan dibuat otomatis.</p>
+</header>
+{% if any_short %}<div class="alert alert-error" role="alert">Ada produk yang stoknya kurang. Ubah qty atau catat stok masuk dulu, lalu posting lagi.</div>{% endif %}
+<section class="card">
+  <div class="table-wrap">
+  <table class="t">
+    <thead><tr><th scope="col">Produk</th><th scope="col" class="num">Qty faktur</th><th scope="col" class="num">Stok tersedia</th><th scope="col" class="num">Jumlah</th></tr></thead>
+    <tbody>
+    {% for r in stock_rows %}
+      <tr {% if r.short %}class="row-short"{% endif %}><td>{{ r.line.product.name }}{% if r.short %} <span class="badge badge-warn">Stok kurang</span>{% endif %}</td><td class="num">{{ r.line.qty|floatformat:"-3" }}</td><td class="num">{{ r.on_hand|floatformat:"-3" }}</td><td class="num">{{ r.line.line_total|floatformat:0|intcomma }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="3">Total faktur</td><td class="num">Rp {{ invoice.total|floatformat:0|intcomma }}</td></tr></tfoot>
+  </table>
+  </div>
+</section>
+<form method="post" class="row" style="gap: 8px">{% csrf_token %}
+  <button type="submit" class="btn btn-primary" {% if any_short %}disabled{% endif %}>Ya, posting faktur</button>
+  <a class="btn" href="{% url 'sales:detail' invoice.pk %}">Kembali</a>
+</form>
+{% endblock %}

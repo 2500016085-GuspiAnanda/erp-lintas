@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="row" style="justify-content: space-between; align-items: flex-end">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="subtitle">{{ company.name }} · dihitung dari faktur yang sudah diposting</p>
+  </div>
+  <form method="get" class="row" style="gap: 8px; align-items: flex-end">
+    <label class="field"><span>Periode</span>
+      <select name="periode" hx-get="{% url 'core:home' %}" hx-target="#dash" hx-push-url="true" hx-trigger="change">
+        {% for key, label in periods.items %}<option value="{{ key }}" {% if key == period.key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <noscript><button type="submit" class="btn">Terapkan</button></noscript>
+  </form>
+</header>
+<div id="dash" class="stack" style="gap: 24px">{% include "analytics/_dashboard_body.html" %}</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+<ol class="wizard" aria-label="Langkah impor">
+  <li {% if step == 1 %}aria-current="step"{% elif step > 1 %}class="done"{% endif %}>{% if step > 1 %}✓{% else %}1{% endif %} Unggah</li>
+  <li {% if step == 2 %}aria-current="step"{% elif step > 2 %}class="done"{% endif %}>{% if step > 2 %}✓{% else %}2{% endif %} Petakan kolom</li>
+  <li {% if step == 3 %}aria-current="step"{% endif %}>3 Periksa dan simpan</li>
+</ol>

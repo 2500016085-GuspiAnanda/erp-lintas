@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header>
+  <h1>Selamat datang di ERP GACOR</h1>
+  <p class="subtitle">Dashboard akan terisi setelah ada data. Selesaikan 3 langkah ini, biasanya kurang dari 15 menit.</p>
+</header>
+<section class="card stack" aria-labelledby="langkah-awal">
+  <div class="row" style="justify-content: space-between; align-items: center">
+    <h2 id="langkah-awal" style="font-size: 18px">Langkah awal</h2>
+    <span style="font-weight: 600; color: var(--accent)">{{ steps_done }} dari 3 selesai</span>
+  </div>
+  <div class="progress" role="progressbar" aria-valuenow="{{ steps_done }}" aria-valuemin="0" aria-valuemax="3" aria-label="Kemajuan langkah awal"><div style="width: {{ steps_pct }}%"></div></div>
+  <ol class="steps">
+    {% for step in steps %}
+    <li class="step{% if step.done %} done{% endif %}">
+      <span class="step-num" aria-hidden="true">{% if step.done %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+      <div class="step-body"><div style="font-weight: 600"><a href="{{ step.url }}">{{ step.title }}</a>{% if step.done %} <span class="hint">· selesai</span>{% endif %}</div><div class="hint">{{ step.hint }}</div></div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

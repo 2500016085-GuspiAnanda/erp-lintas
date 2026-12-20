@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Petakan kolom{% endblock %}
+{% block content %}
+<header><h1>Impor {{ importer.title|lower }}</h1><p class="subtitle">{{ job.original_name }} · {{ job.total_rows }} baris</p></header>
+<section class="card stack" style="max-width: 720px">
+  {% include "imports/_steps.html" %}
+  <p style="margin: 0">Kolom yang namanya mirip sudah dipilih otomatis. Periksa dan ubah bila perlu.</p>
+  <form method="post" class="stack">{% csrf_token %}
+    <table class="t">
+      <thead><tr><th scope="col">Field ERP GACOR</th><th scope="col">Kolom di file Anda</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr><th scope="row" style="font-weight: 500"><label for="map-{{ r.field.key }}">{{ r.field.label }}{% if r.field.required %}<span class="required" aria-hidden="true"> *</span>{% endif %}</label></th>
+        <td><select id="map-{{ r.field.key }}" name="{{ r.field.key }}" class="select">
+          <option value="">(tidak diimpor)</option>
+          {% for col in job.columns %}<option value="{{ col }}" {% if col == r.selected %}selected{% endif %}>{{ col }}</option>{% endfor %}
+        </select></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="row" style="gap: 8px">
+      <button type="submit" class="btn btn-primary">Periksa data</button>
+      <a class="btn" href="{% url 'imports:upload' %}">Ganti file</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

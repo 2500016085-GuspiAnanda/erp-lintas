@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="Halaman jurnal">
+  {% url 'accounting:journal' as u1 %}{% url 'accounting:trial_balance' as u2 %}
+  <a href="{{ u1 }}" {% if request.path == u1 %}aria-current="page"{% endif %}>Jurnal umum</a>
+  <a href="{{ u2 }}" {% if request.path == u2 %}aria-current="page"{% endif %}>Neraca saldo</a>
+</nav>

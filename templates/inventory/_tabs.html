@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="Halaman stok">
+  {% url 'inventory:list' as u1 %}{% url 'inventory:movements' as u2 %}
+  <a href="{{ u1 }}" {% if request.path == u1 %}aria-current="page"{% endif %}>Saldo stok</a>
+  <a href="{{ u2 }}" {% if request.path == u2 %}aria-current="page"{% endif %}>Mutasi</a>
+</nav>

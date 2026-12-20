@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Impor Excel{% endblock %}
+{% block content %}
+<header><h1>Impor dari Excel</h1><p class="subtitle">Pindahkan data lama tanpa mengetik ulang.</p></header>
+<section class="card stack" style="max-width: 720px">
+  {% include "imports/_steps.html" %}
+  <form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}
+    {% include "_form_fields.html" %}
+    <button type="submit" class="btn btn-primary" style="align-self: flex-start">Unggah dan lanjut</button>
+  </form>
+</section>
+{% if recent %}
+<section class="card stack" style="max-width: 720px">
+  <h2>Impor terakhir</h2>
+  <table class="t"><thead><tr><th scope="col">Waktu</th><th scope="col">File</th><th scope="col">Status</th><th scope="col" class="num">Baris valid</th></tr></thead>
+  <tbody>{% for j in recent %}<tr><td>{{ j.created_at|date:"d M Y H:i" }}</td><td><a href="{% url 'imports:review' j.pk %}">{{ j.original_name }}</a></td><td>{{ j.get_status_display }}</td><td class="num">{{ j.valid_rows }} / {{ j.total_rows }}</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endif %}
+{% endblock %}

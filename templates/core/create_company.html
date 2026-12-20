@@ -1,0 +1,10 @@
+{% extends "auth_base.html" %}
+{% block title %}Buat perusahaan{% endblock %}
+{% block content %}
+<h1 style="font-size: 22px">Data perusahaan</h1>
+<p class="subtitle" style="margin: 0">Anda akan menjadi Owner. Tim bisa diundang setelah ini.</p>
+<form method="post" class="stack">{% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button type="submit" class="btn btn-primary">Simpan dan lanjut</button>
+</form>
+{% endblock %}

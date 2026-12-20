@@ -1,0 +1,5 @@
+<div id="run-status" class="card stack" role="status" hx-get="{% url 'analytics:segmentation' %}?status=1" hx-trigger="every 2s" hx-swap="outerHTML">
+  <div style="font-weight: 600">Menganalisis pelanggan… langkah {{ latest.step|default:1 }} dari 3</div>
+  <div class="progress" aria-hidden="true"><div style="width: {% widthratio latest.step|default:1 3 100 %}%"></div></div>
+  <p class="hint" style="margin: 0">{% if latest.step <= 1 %}Mengambil riwayat penjualan{% elif latest.step == 2 %}Menghitung skor RFM dan mengelompokkan pelanggan{% else %}Menyimpan hasil{% endif %}. Anda boleh pindah halaman, hasil tersimpan otomatis.</p>
+</div>

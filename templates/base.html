@@ -1,0 +1,47 @@
+{% load static %}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ERP GACOR{% endblock %} · ERP GACOR</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/htmx.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% block body %}
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">G</span>ERP GACOR</div>
+    <nav class="nav" aria-label="Menu utama">
+      {% url 'core:home' as home_url %}
+      <a href="{{ home_url }}" {% if request.path == home_url %}aria-current="page"{% endif %}>Dashboard</a>
+      {% url 'sales:list' as sales_url %}
+      <a href="{{ sales_url }}" {% if '/penjualan/' in request.path %}aria-current="page"{% endif %}>Penjualan</a>
+      {% url 'inventory:list' as stock_url %}
+      <a href="{{ stock_url }}" {% if '/stok/' in request.path %}aria-current="page"{% endif %}>Stok</a>
+      {% if nav_access.finance %}{% url 'accounting:journal' as journal_url %}
+      <a href="{{ journal_url }}" {% if '/jurnal/' in request.path %}aria-current="page"{% endif %}>Jurnal</a>{% endif %}
+      {% if nav_access.analytics %}{% url 'analytics:segmentation' as analytics_url %}
+      <a href="{{ analytics_url }}" {% if '/analitik/' in request.path %}aria-current="page"{% endif %}>Analitik</a>{% endif %}
+      {% url 'master:list' 'produk' as master_url %}
+      <a href="{{ master_url }}" {% if '/master/' in request.path %}aria-current="page"{% endif %}>Master data</a>
+      {% if nav_access.imports %}{% url 'imports:upload' as imports_url %}
+      <a href="{{ imports_url }}" {% if '/impor/' in request.path %}aria-current="page"{% endif %}>Impor Excel</a>{% endif %}
+    </nav>
+    <div class="whoami">
+      Masuk sebagai <strong>{{ membership.get_role_display }}</strong><br>{{ company.name }}
+      <form method="post" action="{% url 'logout' %}" style="margin-top: 8px">{% csrf_token %}
+        <button type="submit" class="btn-link">Keluar</button>
+      </form>
+    </div>
+  </aside>
+  <main class="main">
+    {% for message in messages %}
+      <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+</body>
+</html>

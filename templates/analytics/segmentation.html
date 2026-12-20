@@ -1,0 +1,83 @@
+{% extends "base.html" %}{% load rupiah humanize l10n %}
+{% block title %}Segmentasi pelanggan{% endblock %}
+{% block content %}
+<header>
+  <h1>Analitik</h1>
+  <p class="subtitle">Pilih analisis, jalankan, dan baca hasilnya dalam bahasa sehari-hari.</p>
+  <nav class="tabs" aria-label="Jenis analisis">
+    <a href="{% url 'analytics:segmentation' %}" aria-current="page">Segmentasi pelanggan</a>
+    <span class="tab-soon" title="Menyusul di iterasi berikutnya">Prediksi penjualan &amp; stok · segera</span>
+    <span class="tab-soon" title="Menyusul di iterasi berikutnya">Pengaruh harga &amp; diskon · segera</span>
+  </nav>
+</header>
+
+<form method="post" action="{% url 'analytics:run_segmentation' %}" class="card row" style="align-items: flex-end">{% csrf_token %}
+  <label class="field"><span>Rentang data</span>
+    <select name="months">{% for m in months_choices %}<option value="{{ m }}" {% if m == 12 %}selected{% endif %}>{{ m }} bulan terakhir</option>{% endfor %}</select>
+  </label>
+  <button type="submit" class="btn btn-primary" {% if latest.in_progress %}disabled{% endif %}>{% if done %}Jalankan ulang{% else %}Jalankan analisis{% endif %}</button>
+  <span class="hint" style="align-self: center">{% if done %}Hasil terakhir {% if age_days == 0 %}hari ini{% else %}{{ age_days }} hari lalu{% endif %}, data sampai {{ done.result.data_until|slice:":10" }}.{% if age_days > 7 %} Jalankan ulang supaya memakai penjualan terbaru.{% endif %}{% else %}Butuh minimal 20 pelanggan dan riwayat penjualan 3 bulan.{% endif %}</span>
+</form>
+
+{% if latest.in_progress %}{% include "analytics/_run_status.html" %}{% endif %}
+{% if latest.status == "failed" %}<div class="alert alert-error" role="alert">Analisis terakhir belum berhasil. {{ latest.error }}</div>{% endif %}
+
+{% if done %}
+<section class="card stack" aria-labelledby="judul-segmen">
+  <h2 id="judul-segmen" class="h2">{{ done.result.customers|intcomma }} pelanggan terbagi menjadi {{ done.result.segments|length }} segmen</h2>
+  <nav class="chips" aria-label="Pilih segmen">
+    {% for s in done.result.segments %}
+    <a href="?segmen={{ s.key }}" {% if s.key == selected.key %}aria-current="true"{% endif %}><strong>{{ s.label }}</strong> {{ s.customers }} <span class="hint">({{ s.share|pct }})</span></a>
+    {% endfor %}
+  </nav>
+  <figure style="margin: 0">
+      {% localize off %}
+      <svg class="chart scatter" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Sebaran pelanggan: hari sejak belanja terakhir terhadap total belanja. Segmen {{ selected.label }} diberi warna.">
+        {% for t in chart.y_ticks %}<line x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ t.y }}" y2="{{ t.y }}" class="grid{% if forloop.first %} base{% endif %}"/><text x="{{ chart.left|add:'-8' }}" y="{{ t.y }}" class="axis" text-anchor="end" dominant-baseline="middle">{{ t.v|rp_short|cut:"Rp " }}</text>{% endfor %}
+        {% for t in chart.x_ticks %}<text x="{{ t.x }}" y="{{ chart.baseline|add:'18' }}" class="axis" text-anchor="middle">{{ t.v|floatformat:0 }}</text>{% endfor %}
+        {% for d in chart.dots %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="{% if d.on %}5{% else %}4{% endif %}" class="{% if d.on %}on{% else %}off{% endif %}"><title>{{ d.recency }} hari · {{ d.monetary|rp_short }}</title></circle>{% endfor %}
+      </svg>
+      {% endlocalize %}
+      <figcaption class="hint">Sumbu datar: hari sejak belanja terakhir. Sumbu tegak: total belanja dalam rentang data. <span class="dot-key"></span> {{ selected.label }}, abu-abu = segmen lain.</figcaption>
+  </figure>
+  <div class="stack" style="gap: 10px">
+      <h3 class="h2">Penjelasan singkat</h3>
+      <ul class="insights">{% for i in done.result.insights %}<li>{{ i }}</li>{% endfor %}</ul>
+      <details class="hint"><summary>Detail teknis</summary>
+        K-Means pada skor RFM (Recency, Frequency, Monetary; F dan M di-log lalu distandarkan). {{ done.result.k }} segmen, silhouette {{ done.result.silhouette|pct:2|cut:"%" }}. Data {{ done.result.data_from }} sampai {{ done.result.data_until }}.
+      </details>
+  </div>
+</section>
+
+<section class="card stack" aria-labelledby="judul-ringkas">
+  <div class="row" style="justify-content: space-between; align-items: baseline">
+    <h2 id="judul-ringkas" class="h2">Ringkasan segmen dan saran tindakan</h2>
+    <a class="btn" href="{% url 'analytics:export_segments' done.pk %}">Ekspor semua segmen ke Excel</a>
+  </div>
+  <div class="table-wrap">
+  <table class="t">
+    <thead><tr><th scope="col">Segmen</th><th scope="col" class="num">Pelanggan</th><th scope="col" class="num">Porsi omzet</th><th scope="col" class="num">Belanja rata-rata</th><th scope="col" class="num">Terakhir belanja</th><th scope="col">Saran tindakan</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
+    <tbody>{% for s in done.result.segments %}
+      <tr><td><strong>{{ s.label }}</strong><br><span class="hint">{{ s.why }}</span></td><td class="num">{{ s.customers }}</td><td class="num">{{ s.revenue_share|pct }}</td><td class="num">{{ s.avg_monetary|rp_short }}</td><td class="num">{{ s.avg_recency }} hari</td><td>{{ s.action }}</td><td><a href="{% url 'analytics:export_segments' done.pk %}?segmen={{ s.key }}" style="white-space: nowrap">Ekspor daftar</a></td></tr>
+    {% endfor %}</tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card stack" aria-labelledby="judul-daftar">
+  <h2 id="judul-daftar" class="h2">Pelanggan {{ selected.label|lower }} dengan belanja terbesar</h2>
+  <div class="table-wrap">
+  <table class="t">
+    <thead><tr><th scope="col">Pelanggan</th><th scope="col">Kota</th><th scope="col" class="num">Faktur</th><th scope="col" class="num">Total belanja</th><th scope="col" class="num">Terakhir belanja</th></tr></thead>
+    <tbody>{% for r in customers %}<tr><td>{{ r.customer.name }} <span class="hint">{{ r.customer.code }}</span></td><td>{{ r.customer.city|default:"–" }}</td><td class="num">{{ r.frequency }}</td><td class="num">{{ r.monetary|floatformat:0|intcomma }}</td><td class="num">{{ r.recency_days }} hari lalu</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  <p class="hint" style="margin: 0">Menampilkan maksimal 50 pelanggan. Daftar lengkap ada di file ekspor.</p>
+</section>
+{% elif not latest.in_progress %}
+<div class="empty">
+  <p style="font-weight: 600; margin: 0">Belum ada hasil segmentasi.</p>
+  <p class="hint" style="margin: 4px 0 0">Tekan Jalankan analisis. Hasilnya mengelompokkan pelanggan menjadi Setia, Potensial, Berisiko hilang, dan Baru, lengkap dengan saran tindakan.</p>
+</div>
+{% endif %}
+{% endblock %}

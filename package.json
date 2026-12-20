@@ -1,0 +1,12 @@
+{
+  "name": "erp-gacor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pembungkus npm untuk menjalankan server Django ERP GACOR",
+  "scripts": {
+    "dev": ".venv\\Scripts\\python.exe manage.py runserver",
+    "migrate": ".venv\\Scripts\\python.exe manage.py migrate",
+    "seed": ".venv\\Scripts\\python.exe manage.py seed_demo",
+    "test": ".venv\\Scripts\\python.exe manage.py test apps"
+  }
+}

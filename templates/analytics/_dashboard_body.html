@@ -1,0 +1,91 @@
+{% load rupiah humanize l10n %}
+<section class="kpis" aria-label="Ringkasan {{ period.label|lower }}">
+  <div class="card kpi">
+    <div class="kpi-label">Omzet {{ period.label|lower }}</div>
+    <div class="kpi-value">{{ revenue|rp_short }}</div>
+    <div class="kpi-note">{% if revenue_growth is None %}Belum ada pembanding periode lalu{% else %}<span class="{% if revenue_growth >= 0 %}up{% else %}down{% endif %}">{% if revenue_growth >= 0 %}▲ +{% else %}▼ {% endif %}{{ revenue_growth|pct }}</span> dari periode lalu{% endif %} · {{ invoice_count }} faktur</div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">Laba kotor</div>
+    <div class="kpi-value">{{ gross_profit|rp_short }}</div>
+    <div class="kpi-note">Margin {{ margin|pct }}</div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">Stok kritis</div>
+    <div class="kpi-value">{{ critical_count }} produk</div>
+    <div class="kpi-note">Di bawah stok minimum · <a href="{% url 'inventory:list' %}?kritis=1">lihat</a></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">Piutang lewat 30 hari</div>
+    <div class="kpi-value">{{ overdue_total|rp_short }}</div>
+    <div class="kpi-note">{{ overdue_count }} faktur · <a href="{% url 'sales:list' %}?status=posted">lihat</a></div>
+  </div>
+</section>
+
+<section class="card stack" aria-labelledby="judul-omzet">
+  <div class="row" style="justify-content: space-between; align-items: baseline">
+    <h2 id="judul-omzet" class="h2">Omzet mingguan, 12 minggu terakhir</h2>
+    <span class="hint">Batang terakhir = minggu berjalan sampai hari ini</span>
+  </div>
+  {% localize off %}
+  <svg class="chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="judul-omzet">
+    {% for t in chart.ticks %}
+      <line x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ t.y }}" y2="{{ t.y }}" class="grid{% if forloop.first %} base{% endif %}"/>
+      <text x="{{ chart.left|add:'-8' }}" y="{{ t.y }}" class="axis" text-anchor="end" dominant-baseline="middle">{{ t.value|rp_short|cut:"Rp " }}</text>
+    {% endfor %}
+    {% for b in chart.bars %}
+      <g class="bar">
+        <title>Minggu {{ b.week|date:"d M" }}: {{ b.value|rp_short }}</title>
+        <rect x="{{ b.slot_x }}" y="{{ chart.top }}" width="{{ b.slot_w }}" height="{{ chart.plot_h }}" class="hit"/>
+        {% if b.d %}<path d="{{ b.d }}"/>{% endif %}
+      </g>
+      {% if forloop.counter0|divisibleby:2 or forloop.last %}<text x="{{ b.label_x }}" y="{{ chart.label_y }}" class="axis" text-anchor="middle">{{ b.week|date:"d M" }}</text>{% endif %}
+    {% endfor %}
+  </svg>
+  {% endlocalize %}
+  <details>
+    <summary class="hint">Lihat sebagai tabel</summary>
+    <table class="t" style="margin-top: 8px">
+      <thead><tr><th scope="col">Minggu mulai</th><th scope="col" class="num">Omzet</th></tr></thead>
+      <tbody>{% for b in chart.bars %}<tr><td>{{ b.week|date:"d M Y" }}</td><td class="num">{{ b.value|floatformat:0|intcomma }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</section>
+
+<div class="split">
+  <section class="card stack" aria-labelledby="judul-stok">
+    <div class="row" style="justify-content: space-between; align-items: baseline">
+      <h2 id="judul-stok" class="h2">Stok kritis dan saran restock</h2>
+      <a href="{% url 'inventory:list' %}?kritis=1" class="hint">Semua stok kritis</a>
+    </div>
+    {% if critical_rows %}
+    <div class="table-wrap">
+    <table class="t">
+      <thead><tr><th scope="col">Produk</th><th scope="col" class="num">Stok</th><th scope="col" class="num">Minimum</th><th scope="col" class="num">Saran restock</th></tr></thead>
+      <tbody>{% for p in critical_rows %}<tr><td>{{ p.name }}</td><td class="num">{{ p.on_hand|floatformat:"-3" }}</td><td class="num">{{ p.min_stock|floatformat:"-3" }}</td><td class="num">{{ p.shortfall|floatformat:"-3" }} {{ p.unit }}</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+    <p class="hint" style="margin: 0">Saran sementara: isi sampai 2x stok minimum. Setelah modul prediksi jadi, saran memakai perkiraan penjualan 4 minggu.</p>
+    {% else %}<p class="hint" style="margin: 0">Semua produk di atas stok minimum.</p>{% endif %}
+  </section>
+  <section class="card stack" aria-labelledby="judul-top">
+    <h2 id="judul-top" class="h2">Produk terlaris {{ period.label|lower }}</h2>
+    {% if top_products %}
+    <table class="t">
+      <thead><tr><th scope="col">Produk</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Omzet</th></tr></thead>
+      <tbody>{% for p in top_products %}<tr><td>{{ p.product__name }}</td><td class="num">{{ p.total_qty|floatformat:"-3" }}</td><td class="num">{{ p.amount|rp_short }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="hint" style="margin: 0">Belum ada penjualan di periode ini.</p>{% endif %}
+  </section>
+  <section class="card stack" aria-labelledby="judul-seg">
+    <h2 id="judul-seg" class="h2">Segmen pelanggan</h2>
+    {% if seg_run %}
+    <table class="t">
+      <tbody>{% for s in seg_run.result.segments %}<tr><td><a href="{% url 'analytics:segmentation' %}?segmen={{ s.key }}">{{ s.label }}</a></td><td class="num">{{ s.customers }}</td><td class="num hint">{{ s.revenue_share|pct }} omzet</td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="hint" style="margin: 0">Dari analisis RFM + K-Means terakhir, {{ seg_run.finished_at|date:"d M Y" }}.</p>
+    {% else %}
+    <p class="hint" style="margin: 0">Belum ada analisis. {% if nav_access.analytics %}<a href="{% url 'analytics:segmentation' %}">Jalankan segmentasi pelanggan</a>.{% endif %}</p>
+    {% endif %}
+  </section>
+</div>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{% if invoice.pk %}Ubah draft faktur{% else %}Faktur baru{% endif %}{% endblock %}
+{% block content %}
+<header>
+  <h1>{% if invoice.pk %}Ubah draft faktur{% else %}Faktur baru{% endif %}</h1>
+  <p class="subtitle">Simpan sebagai draft dulu. Stok dan jurnal baru berubah saat faktur diposting.</p>
+</header>
+<form method="post" class="stack">{% csrf_token %}
+  <section class="card stack">
+    {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row">
+      {% for field in form %}
+      <label class="field" for="{{ field.id_for_label }}" style="flex: 1 1 200px">
+        <span>{{ field.label|capfirst }}{% if field.field.required %}<span class="required" aria-hidden="true"> *</span>{% endif %}</span>
+        {{ field }}
+        {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </label>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card stack">
+    <h2 style="margin: 0; font-size: 16px">Baris produk</h2>
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}<div class="alert alert-error" role="alert">{{ formset.non_form_errors|join:" " }}</div>{% endif %}
+    <div class="table-wrap">
+    <table class="t">
+      <thead><tr><th scope="col" style="width: 40%">Produk</th><th scope="col">Qty</th><th scope="col">Harga satuan</th><th scope="col">Diskon %</th>{% if invoice.pk %}<th scope="col">Hapus</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for f in formset %}
+        <tr>
+          <td>{{ f.id }}{{ f.product }}{% for e in f.product.errors %}<div class="error hint">{{ e }}</div>{% endfor %}</td>
+          <td>{{ f.qty }}{% for e in f.qty.errors %}<div class="error hint">{{ e }}</div>{% endfor %}</td>
+          <td>{{ f.unit_price }}{% for e in f.unit_price.errors %}<div class="error hint">{{ e }}</div>{% endfor %}</td>
+          <td>{{ f.discount_pct }}</td>
+          {% if invoice.pk %}<td>{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>{% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="hint" style="margin: 0">Harga satuan boleh dikosongkan, nanti memakai harga jual di data produk. Baris kosong diabaikan.</p>
+  </section>
+  <div class="row" style="gap: 8px">
+    <button type="submit" class="btn btn-primary">Simpan draft</button>
+    <a class="btn" href="{% if invoice.pk %}{% url 'sales:detail' invoice.pk %}{% else %}{% url 'sales:list' %}{% endif %}">Batal</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "auth_base.html" %}
+{% block title %}Daftar{% endblock %}
+{% block content %}
+<h1 style="font-size: 22px">Buat akun</h1>
+<form method="post" class="stack">{% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button type="submit" class="btn btn-primary">Buat akun</button>
+</form>
+<p style="margin: 0">Sudah punya akun? <a href="{% url 'login' %}">Masuk</a></p>
+{% endblock %}

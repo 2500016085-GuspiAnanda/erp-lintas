@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ entity.title }}{% endblock %}
+{% block content %}
+<header class="row" style="justify-content: space-between; align-items: flex-end">
+  <div>
+    <h1>{{ entity.title }}</h1>
+    <nav class="tabs" aria-label="Jenis master data">
+      {% for e in entities %}<a href="{% url 'master:list' e.slug %}" {% if e.slug == entity.slug %}aria-current="page"{% endif %}>{{ e.title }}</a>{% endfor %}
+    </nav>
+  </div>
+  <div class="row" style="gap: 8px">
+    {% if entity.import_target and nav_access.imports %}<a class="btn" href="{% url 'imports:upload' %}?target={{ entity.import_target }}">Impor dari Excel</a>{% endif %}
+    {% if can_edit %}<a class="btn btn-primary" href="{% url 'master:create' entity.slug %}">Tambah {{ entity.title|lower }}</a>{% endif %}
+  </div>
+</header>
+<section class="card stack">
+  <label class="field" style="max-width: 360px">
+    <span>Cari</span>
+    <input type="search" name="q" value="{{ q }}" placeholder="Ketik untuk mencari…"
+           hx-get="{% url 'master:list' entity.slug %}" hx-trigger="input changed delay:300ms, search"
+           hx-target="#tabel" hx-push-url="true">
+  </label>
+  <div id="tabel">{% include "master/_table.html" %}</div>
+</section>
+{% endblock %}

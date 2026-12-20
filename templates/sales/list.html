@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}Faktur penjualan{% endblock %}
+{% block content %}
+<header class="row" style="justify-content: space-between; align-items: flex-end">
+  <div>
+    <h1>Faktur penjualan</h1>
+    <nav class="tabs" aria-label="Status faktur">
+      <a href="{% url 'sales:list' %}" {% if not status %}aria-current="page"{% endif %}>Semua</a>
+      {% for value, label in statuses %}<a href="?status={{ value }}&q={{ q|urlencode }}" {% if status == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+  </div>
+  {% if can_edit %}<a class="btn btn-primary" href="{% url 'sales:create' %}">Faktur baru</a>{% endif %}
+</header>
+<section class="card stack">
+<form method="get" class="row" style="align-items: flex-end">
+  <input type="hidden" name="status" value="{{ status }}">
+  <label class="field" style="flex: 1 1 260px; max-width: 360px"><span>Cari</span><input type="search" name="q" value="{{ q }}" placeholder="Nomor faktur atau nama pelanggan"></label>
+  <button type="submit" class="btn">Cari</button>
+</form>
+{% if invoices %}
+<div class="table-wrap">
+<table class="t">
+  <thead><tr><th scope="col">Nomor</th><th scope="col">Tanggal</th><th scope="col">Pelanggan</th><th scope="col">Jatuh tempo</th><th scope="col" class="num">Total</th><th scope="col" class="num">Sisa tagihan</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+  {% for inv in invoices %}
+    <tr>
+      <td><a href="{% url 'sales:detail' inv.pk %}">{{ inv }}</a></td>
+      <td>{{ inv.date|date:"d M Y" }}</td>
+      <td>{{ inv.customer.name }}</td>
+      <td>{{ inv.due_date|date:"d M Y" }}</td>
+      <td class="num">{{ inv.total|floatformat:0|intcomma }}</td>
+      <td class="num">{% if inv.status == "draft" %}–{% else %}{{ inv.outstanding|floatformat:0|intcomma }}{% endif %}</td>
+      <td>{% include "sales/_status.html" %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="hint">{{ page.paginator.count|intcomma }} faktur · halaman {{ page.number }} dari {{ page.paginator.num_pages }}
+{% if page.has_previous %} · <a href="?status={{ status }}&q={{ q|urlencode }}&page={{ page.previous_page_number }}">Sebelumnya</a>{% endif %}
+{% if page.has_next %} · <a href="?status={{ status }}&q={{ q|urlencode }}&page={{ page.next_page_number }}">Berikutnya</a>{% endif %}</p>
+{% elif q %}
+<p>Tidak ada faktur yang cocok dengan "{{ q }}".</p>
+{% else %}
+<div class="empty">
+  <p style="font-weight: 600; margin: 0">Belum ada faktur{% if status %} dengan status ini{% endif %}.</p>
+  <p class="hint" style="margin: 4px 0 0">{% if can_edit %}Buat faktur pertama. Pastikan produk, pelanggan, gudang, dan stok awal sudah diisi.{% else %}Faktur dibuat oleh admin atau pemilik.{% endif %}</p>
+</div>
+{% endif %}
+</section>
+{% endblock %}

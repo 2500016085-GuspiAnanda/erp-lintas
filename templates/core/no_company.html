@@ -1,0 +1,8 @@
+{% extends "auth_base.html" %}
+{% block title %}Belum ada perusahaan{% endblock %}
+{% block content %}
+<h1 style="font-size: 22px">Belum terhubung ke perusahaan</h1>
+<p style="margin: 0">Minta Owner perusahaan Anda mengundang akun ini, atau buat perusahaan sendiri.</p>
+<a class="btn btn-primary" href="{% url 'core:create_company' %}">Buat perusahaan</a>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="btn-link">Keluar</button></form>
+{% endblock %}
